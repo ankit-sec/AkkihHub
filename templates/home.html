@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div id="courseSection">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h2>Select Your Course</h2>
+        <p>Choose a course to view related practice sets.</p>
+    </div>
+
+    <div class="course-grid">
+        <div class="course-card" onclick="loadChapters('CCC')">
+            <div class="icon">💻</div>
+            <h3>CCC</h3>
+            <p>Course on Computer Concepts (NIELIT)</p>
+        </div>
+
+        <div class="course-card" onclick="loadChapters('OLEVEL')">
+            <div class="icon">🎓</div>
+            <h3>O Level</h3>
+            <p>IT Tools, Web Design, Python, IoT</p>
+        </div>
+
+        <div class="course-card" onclick="loadChapters('DCA')">
+            <div class="icon">📄</div>
+            <h3>DCA</h3>
+            <p>Diploma in Computer Applications</p>
+        </div>
+
+        <div class="course-card" onclick="loadChapters('ADCA')">
+            <div class="icon">🚀</div>
+            <h3>ADCA</h3>
+            <p>Advanced Diploma (Tally, Excel, Design)</p>
+        </div>
+    </div>
+</div>
+
+<div id="chapterSection" style="display: none;">
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <button onclick="showCourses()" class="btn" style="background:#555; padding:8px 15px; font-size:0.9rem;">&larr; Back to Courses</button>
+            <h2 id="selectedCourseTitle" style="margin:0; border:none; color: var(--text-main);">Course Name</h2>
+        </div>
+        <div id="quizList">Loading...</div>
+    </div>
+</div>
+
+<style>
+    /* Grid Layout for Courses */
+    .course-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .course-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        cursor: pointer;
+        transition: transform 0.3s, background 0.3s;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .course-card:hover {
+        transform: translateY(-10px);
+        background: rgba(255, 255, 255, 0.2);
+        border-color: var(--accent-color);
+    }
+
+    .course-card .icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+
+    .course-card h3 {
+        color: var(--accent-color);
+        margin-bottom: 10px;
+        font-size: 1.5rem;
+    }
+</style>
+
+<script>
+    function loadChapters(category) {
+        // 1. UI Change: Hide course selection, show chapter list
+        document.getElementById('courseSection').style.display = 'none';
+        document.getElementById('chapterSection').style.display = 'block';
+        document.getElementById('selectedCourseTitle').innerText = category + " Practice Sets";
+        
+        const list = document.getElementById('quizList');
+        list.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted);">Loading Chapters...</div>';
+
+        // 2. Fetch Data for specific category
+        fetch(`/api/quizzes?category=${category}`)
+        .then(r => r.json())
+        .then(data => {
+            list.innerHTML = '';
+            
+            if(data.quizzes.length === 0) {
+                list.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted);">No chapters added yet for this course.</div>';
+                return;
+            }
+
+            data.quizzes.forEach(q => {
+                const div = document.createElement('div');
+                div.className = 'quiz-item'; // Applies the advanced 3D list style from style.css
+                
+                // --- Updated InnerHTML with Pin Icon (📌) ---
+                div.innerHTML = `
+                    <div style="display:flex; align-items:center;">
+                        <span style="font-size:1.5rem; margin-right:15px; color:var(--accent-color);">📌</span>
+                        <div>
+                            <strong style="font-size:1.1em; color:#fff;">${q.title}</strong><br>
+                            <small style="color:#aaa;">${q.description || 'Practice Questions'}</small>
+                        </div>
+                    </div>
+                    <a href="/take/${q.id}" class="btn">Start Test</a>
+                `;
+                // --- End Updated InnerHTML ---
+                
+                list.appendChild(div);
+            });
+        })
+        .catch(err => {
+            console.error(err);
+            list.innerHTML = '<div style="color:red; text-align:center;">Error loading data. Check server logs.</div>';
+        });
+    }
+
+    function showCourses() {
+        // Hide chapter list, show course selection
+        document.getElementById('chapterSection').style.display = 'none';
+        document.getElementById('courseSection').style.display = 'block';
+    }
+</script>
+{% endblock %}

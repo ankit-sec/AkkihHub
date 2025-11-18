@@ -1,0 +1,226 @@
+/* static/css/style.css */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+:root {
+    /* डार्क मॉडर्न थीम */
+    --bg-gradient: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    --glass-bg: rgba(255, 255, 255, 0.1);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.2);
+    --text-main: #ffffff;
+    --text-muted: #a0a0a0;
+    --accent-color: #00d2ff; /* सायबर ब्लू */
+    --accent-hover: #3a7bd5;
+    --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg-gradient);
+    background-attachment: fixed; /* बैकग्राउंड फिक्स रहेगा */
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Header --- */
+.site-header {
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px); /* फ्रॉस्टेड ग्लास इफेक्ट */
+    border-bottom: var(--glass-border);
+    padding: 15px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.site-header h1 a {
+    color: var(--accent-color);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.site-header nav a {
+    color: var(--text-main);
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 0.9rem;
+    transition: color 0.3s;
+}
+.site-header nav a:hover {
+    color: var(--accent-color);
+}
+
+/* --- Main Layout --- */
+.container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+    flex: 1;
+}
+
+/* --- Glass Cards (The Unique Part) --- */
+.card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px); /* पीछे का धुंधलापन */
+    -webkit-backdrop-filter: blur(12px);
+    border: var(--glass-border);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 25px;
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px); /* थोड़ा सा ऊपर उठने का इफेक्ट */
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+h2 {
+    font-weight: 600;
+    margin-bottom: 15px;
+    border-left: 4px solid var(--accent-color);
+    padding-left: 15px;
+    color: var(--text-main);
+}
+h3 { margin-bottom: 10px; color: var(--text-main); }
+p { color: var(--text-muted); line-height: 1.6; }
+
+/* --- Buttons --- */
+.btn {
+    display: inline-block;
+    background: linear-gradient(45deg, var(--accent-color), var(--accent-hover));
+    color: #fff;
+    padding: 12px 25px;
+    border-radius: 30px; /* राउंड बटन */
+    text-decoration: none;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 210, 255, 0.4); /* बटन ग्लो */
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    box-shadow: 0 6px 20px rgba(0, 210, 255, 0.6);
+    transform: scale(1.05);
+}
+
+/* --- Inputs --- */
+input[type="text"], input[type="password"], select {
+    width: 100%;
+    padding: 12px 15px;
+    margin: 10px 0;
+    background: rgba(0, 0, 0, 0.2);
+    border: var(--glass-border);
+    border-radius: 8px;
+    color: #fff;
+    font-family: inherit;
+}
+input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    background: rgba(0, 0, 0, 0.4);
+}
+
+/* --- Quiz List Items --- */
+/* style.css में यह नया .quiz-item कोड पुराने .quiz-item को रिप्लेस करेगा */
+
+.quiz-item {
+    background: rgba(0, 0, 0, 0.1); /* डार्क कार्ड बेस */
+    margin-bottom: 12px;
+    padding: 18px 25px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    /* Soft Emboss/Inner Shadow Effect */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.5), 
+                inset -2px -2px 5px rgba(255, 255, 255, 0.05);
+    
+    transition: all 0.3s;
+}
+
+.quiz-item:hover {
+    /* Hover पर थोड़ा ग्लो और दबने का इफ़ेक्ट */
+    background: rgba(0, 0, 0, 0.2);
+    border-color: var(--accent-color);
+    box-shadow: inset 0 0 10px var(--accent-color), 
+                0 0 15px rgba(0, 210, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+/*...बाकी CSS वैसे ही रहेगी...*/
+/* --- Quiz Taking UI --- */
+.question-box {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    color: #fff;
+}
+
+.option {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+}
+
+.option:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.option.selected {
+    background: rgba(0, 210, 255, 0.2); /* हल्का ब्लू */
+    border-color: var(--accent-color);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(0, 210, 255, 0.2);
+}
+
+/* --- Score Circle --- */
+.score-circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 5px solid var(--accent-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin: 0 auto 20px;
+    box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+/* --- Footer --- */
+footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.4);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}

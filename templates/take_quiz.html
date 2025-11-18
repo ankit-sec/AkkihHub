@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div id="quizArea" class="card" style="max-width: 800px; margin: 0 auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:15px;">
+        <h3 style="margin:0; color: var(--accent-color);">{{ quiz_title }}</h3>
+        <div style="background: rgba(255,0,0,0.1); color: #ff6b6b; padding: 5px 15px; border-radius: 20px; font-size: 0.9rem;">
+            Time: <span id="timer">00:00</span>
+        </div>
+    </div>
+    
+    <div id="errorBox" style="display:none; background: #ffebee; color: #c62828; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ef9a9a;">
+    </div>
+
+    <div id="questionContainer">
+        <div id="qText" class="question-box" style="min-height: 60px;">
+            <span class="loading-spinner">⏳</span> Loading Question...
+        </div>
+        <div id="optionsBox"></div>
+    </div>
+
+    <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center;">
+        <span id="progressText" style="color: var(--text-muted); font-size: 0.9rem;">Question 1 of ?</span>
+        <div>
+            <button class="btn" id="btnNext" onclick="nextQuestion()">Next Question &rarr;</button>
+            <button class="btn" id="btnSubmit" style="background: linear-gradient(45deg, #11998e, #38ef7d); display:none;" onclick="submitTest()">Submit Test</button>
+        </div>
+    </div>
+</div>
+
+<div id="resultArea" class="card" style="display:none; text-align: center; max-width: 600px; margin: 0 auto;">
+    <div class="score-display">
+        <div class="score-circle" id="scoreCircle">0%</div>
+        <h2 id="resultTitle" style="color: var(--text-main);">Great Job!</h2>
+        <p id="scoreDetails" style="font-size: 1.1em; margin-bottom: 30px;">You answered X out of Y correctly.</p>
+        
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <a href="/" class="btn" style="background: #555;">Back to Home</a>
+            <button class="btn" onclick="location.reload()">Retry Quiz</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- STEP 1: Configuration ---
+    // Python से Quiz ID को सुरक्षित तरीके से लाएं
+    const quizId = parseInt("{{ quiz_id }}"); 
+    console.log("Current Quiz ID:", quizId); // कंसोल में चेक करें कि ID दिख रही है या नहीं
+
+    // वेरिएबल्स डिक्लेअर करें
+    let questions = [];
+    let currIdx = 0;
+    let answers = {};
+    let seconds = 0;
+    let timerInterval;
+
+    // --- STEP 2: Load Quiz ---
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log("Page Loaded. Fetching questions...");
+        
+        if (!quizId) {
+            showError("Invalid Quiz ID. Please go back to Home.");
+            return;
+        }
+
+        fetch(`/api/quiz_details/${quizId}`)
+        .then(response => {
+            console.log("API Response Status:", response.status);
+            if (!response.ok) throw new Error("Failed to fetch data");
+            return response.json();
+        })
+        .then(data => {
+            console.log("Questions Data:", data); // यह देखना जरूरी है
+            
+            if(data.questions && data.questions.length > 0){
+                questions = data.questions;
+                renderQuestion(); // पहला प्रश्न दिखाएं
+                startTimer();     // टाइमर शुरू करें
+            } else {
+                showError("No questions found in database. Please run 'python init_db.py'.");
+                document.getElementById('btnNext').style.display = 'none';
+            }
+        })
+        .catch(error => {
+            console.error('Fetch Error:', error);
+            showError("Connection Error: Check if server is running.");
+        });
+    });
+
+    // --- Helper Functions ---
+
+    function showError(msg) {
+        const box = document.getElementById('errorBox');
+        if(box) {
+            box.style.display = 'block';
+            box.innerHTML = `<strong>Error:</strong> ${msg}`;
+        }
+        const qText = document.getElementById('qText');
+        if(qText) qText.innerText = "Unable to load quiz.";
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            seconds++;
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            const timerElem = document.getElementById('timer');
+            if(timerElem) timerElem.innerText = `${m}:${s}`;
+        }, 1000);
+    }
+
+    function renderQuestion(){
+        const q = questions[currIdx];
+        
+        // UI अपडेट करें
+        document.getElementById('qText').innerHTML = 
+            `<span style="color:var(--accent-color); font-weight:bold; margin-right:10px;">Q${currIdx+1}.</span> ${q.question}`;
+        
+        document.getElementById('progressText').innerText = 
+            `Question ${currIdx+1} of ${questions.length}`;
+        
+        const optsBox = document.getElementById('optionsBox');
+        optsBox.innerHTML = '';
+        
+        q.options.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerHTML = `<span style="margin-right:10px; font-weight:bold; opacity:0.5;">${String.fromCharCode(65+idx)}</span> ${opt}`;
+            
+            if(answers[q.id] == idx) div.classList.add('selected');
+            
+            div.onclick = () => {
+                // पुराने selection हटाओ
+                const allOpts = optsBox.querySelectorAll('.option');
+                allOpts.forEach(o => o.classList.remove('selected'));
+                // नया selection लगाओ
+                div.classList.add('selected');
+                answers[q.id] = idx;
+            };
+            optsBox.appendChild(div);
+        });
+
+        // बटन लॉजिक (Next vs Submit)
+        const btnNext = document.getElementById('btnNext');
+        const btnSubmit = document.getElementById('btnSubmit');
+        
+        if(currIdx === questions.length - 1){
+            if(btnNext) btnNext.style.display = 'none';
+            if(btnSubmit) btnSubmit.style.display = 'inline-block';
+        } else {
+            if(btnNext) btnNext.style.display = 'inline-block';
+            if(btnSubmit) btnSubmit.style.display = 'none';
+        }
+    }
+
+    function nextQuestion(){
+        if(currIdx < questions.length - 1){
+            currIdx++;
+            renderQuestion();
+        }
+    }
+
+    function submitTest(){
+        if(!confirm("Are you sure you want to submit?")) return;
+        
+        clearInterval(timerInterval);
+        
+        fetch('/api/submit_practice', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ quiz_id: quizId, answers: answers })
+        })
+        .then(r => r.json())
+        .then(res => {
+            document.getElementById('quizArea').style.display = 'none';
+            document.getElementById('resultArea').style.display = 'block';
+            
+            document.getElementById('scoreCircle').innerText = res.percent + "%";
+            document.getElementById('scoreDetails').innerHTML = 
+                `You answered <strong>${res.score}</strong> out of <strong>${res.total}</strong> correctly.`;
+        })
+        .catch(err => console.error("Submit Error:", err));
+    }
+</script>
+{% endblock %}

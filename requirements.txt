@@ -1,0 +1,6 @@
+# requirements.txt - Complete Dependencies for Multi-Course Practice Portal
+
+Flask
+Pillow
+gunicorn
+werkzeug
